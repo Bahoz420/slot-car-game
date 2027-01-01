@@ -17,6 +17,7 @@
 </style>
 </head>
 <body>
+<canvas id="table"></canvas>
 <canvas id="c" aria-label="Slot car track seen from above. Hold the space bar or press the screen to drive."></canvas>
 <div class="hud" id="top">
   <div><span>Lap</span><b id="lap">–</b></div><div><span>Place</span><b id="place">–</b></div><div><span>Last</span><b id="last">–</b></div><div><span>Best</span><b id="best">–</b></div>
@@ -130,7 +131,7 @@ $("sound").addEventListener("click", (e) => {
 
 // ---------- picture: the table and the track are drawn once, the cars in every frame
 const BOX = { x: -86, y: -16, w: 232, h: 122 };
-let table, view;
+let view;
 
 function trace(ctx, lane, from = 0, to = lane.length) {
   ctx.beginPath();
@@ -141,7 +142,8 @@ function trace(ctx, lane, from = 0, to = lane.length) {
 
 function resize() {
   const dpr = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
-  canvas.width = w * dpr; canvas.height = h * dpr;
+  const table = $("table");
+  canvas.width = table.width = w * dpr; canvas.height = table.height = h * dpr;
   const upright = h > w, [bw, bh] = upright ? [BOX.h, BOX.w] : [BOX.w, BOX.h];
   const top = $("top").offsetHeight, bottom = $("bottom").offsetHeight; // the track lies between the two bars
   const scale = Math.min(w / bw, (h - top - bottom) / bh) * dpr;
@@ -150,7 +152,6 @@ function resize() {
     if (upright) ctx.rotate(Math.PI / 2);
     ctx.translate(-BOX.x - BOX.w / 2, -BOX.y - BOX.h / 2);
   };
-  table = new OffscreenCanvas(canvas.width, canvas.height);
   const t = table.getContext("2d");
   view(t);
   drawTable(t);
@@ -221,7 +222,7 @@ function drawCar(c) {
 
 function draw() {
   g.setTransform(1, 0, 0, 1, 0, 0);
-  g.drawImage(table, 0, 0);
+  g.clearRect(0, 0, canvas.width, canvas.height);
   view(g);
   for (const s of smoke) { g.beginPath(); g.arc(s.x, s.y, 1.5 + s.age * 7, 0, 7); g.fillStyle = `rgba(235, 232, 226, ${0.35 * (1 - s.age / 0.7)})`; g.fill(); }
   cars.forEach(drawCar);
